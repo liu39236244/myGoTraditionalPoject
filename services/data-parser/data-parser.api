@@ -1,0 +1,36 @@
+syntax = "v1"
+
+info(
+    title: "Data Parser Service"
+    desc: "High performance data parsing service"
+    author: "shuke"
+    version: "v1.0"
+)
+
+type (
+    CommonResponse {
+        Code    int         `json:"code"`
+        Message string      `json:"message"`
+        Data    interface{} `json:"data"`
+    }
+
+    ParseRequest {
+        DataType string `json:"dataType"`
+        Data     string `json:"data"`
+    }
+
+    ParseResponse {
+        Result string `json:"result"`
+        Count  int    `json:"count"`
+    }
+)
+
+@server(
+    prefix: /api/parser
+    group:  parser
+)
+service parser-api {
+    @doc "Parse data"
+    @handler parse
+    post /parse returns (ParseResponse)
+}

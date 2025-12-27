@@ -1,0 +1,10 @@
+Name: data-parser
+Host: 0.0.0.0
+Port: 8001
+
+Log:
+    ServiceName: data-parser
+    Mode: console
+    Level: info
+
+Timeout: 30000

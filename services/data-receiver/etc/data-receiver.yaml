@@ -1,0 +1,10 @@
+Name: data-receiver
+Host: 0.0.0.0
+Port: 8002
+
+Log:
+    ServiceName: data-receiver
+    Mode: console
+    Level: info
+
+Timeout: 30000

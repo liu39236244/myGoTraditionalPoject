@@ -1,0 +1,33 @@
+syntax = "v1"
+
+info(
+    title: "API Gateway Service"
+    desc: "API Gateway for routing requests to microservices"
+    author: "shuke"
+    version: "v1.0"
+)
+
+type (
+    CommonResponse {
+        Code    int         `json:"code"`
+        Message string      `json:"message"`
+        Data    interface{} `json:"data"`
+    }
+
+    HealthCheckRequest {
+    }
+
+    HealthCheckResponse {
+        Status string `json:"status"`
+    }
+)
+
+@server(
+    prefix: /api
+    group:  health
+)
+service gateway-api {
+    @doc "Health check"
+    @handler healthCheck
+    get /health returns (HealthCheckResponse)
+}
