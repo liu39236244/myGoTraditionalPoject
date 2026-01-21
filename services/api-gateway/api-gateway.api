@@ -23,7 +23,6 @@ type (
 )
 
 @server(
-    prefix: /api
     group:  health
 )
 service gateway-api {
