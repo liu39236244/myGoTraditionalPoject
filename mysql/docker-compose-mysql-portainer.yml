@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-8.0
+    restart: always
+    
+    # 环境变量配置
+    environment:
+      # MySQL root用户密码（必须修改）
+      MYSQL_ROOT_PASSWORD: Shenyabo123!
+      
+      # 初始化时创建的数据库名称
+      MYSQL_DATABASE: app_database
+      
+      # 初始化时创建的普通用户（可选）
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: app_user_password
+      
+      # MySQL时区设置
+      TZ: Asia/Shanghai
+      
+      # MySQL配置选项
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    
+    # 端口映射
+    ports:
+      - "3308:3306"
+    
+    # 数据卷挂载（使用Docker命名卷，适合Portainer）
+    volumes:
+      # MySQL数据目录持久化
+      - mysql_data:/var/lib/mysql
+      
+      # 日志目录
+      - mysql_logs:/var/log/mysql
+    
+    # 命令参数（包含所有MySQL配置）
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --max_connections=1000
+      - --max_allowed_packet=256M
+      - --innodb_buffer_pool_size=512M
+      - --innodb_log_file_size=128M
+      - --innodb_flush_log_at_trx_commit=2
+      - --innodb_flush_method=O_DIRECT
+      - --table_open_cache=2000
+      - --table_definition_cache=1400
+      - --skip_name_resolve=1
+      - --lower_case_table_names=1
+      - --explicit_defaults_for_timestamp=1
+      - --default-time-zone='+08:00'
+      - --sql_mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+      - --slow_query_log=1
+      - --slow_query_log_file=/var/log/mysql/slow.log
+      - --long_query_time=2
+      - --log_bin=mysql-bin
+      - --binlog_format=ROW
+      - --expire_logs_days=7
+      - --log_error=/var/log/mysql/error.log
+    
+    # 网络配置
+    networks:
+      - mysql_network
+    
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    
+    # 资源限制（可选）
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+# 数据卷定义（使用Docker命名卷，适合Portainer部署）
+volumes:
+  mysql_data:
+    driver: local
+  
+  mysql_logs:
+    driver: local
+
+# 网络定义
+networks:
+  mysql_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

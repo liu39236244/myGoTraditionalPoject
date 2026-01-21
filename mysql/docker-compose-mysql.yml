@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-8.0
+    restart: always
+    
+    # 环境变量配置
+    environment:
+      # MySQL root用户密码
+      MYSQL_ROOT_PASSWORD: Shenyabo123!
+      
+      # 初始化时创建的数据库名称（可选）
+      MYSQL_DATABASE: app_database
+      
+      # 初始化时创建的普通用户（可选）
+      MYSQL_USER: app_user_1
+      MYSQL_PASSWORD: app_user_1
+      
+      # MySQL时区设置
+      TZ: Asia/Shanghai
+      
+      # MySQL配置选项
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    
+    # 端口映射
+    ports:
+      - "3306:3306"
+    
+    # 数据卷挂载（数据持久化）
+    volumes:
+      # MySQL数据目录持久化
+      - mysql_data:/var/lib/mysql
+      
+      # 日志目录
+      - mysql_logs:/var/log/mysql
+      # MySQL配置文件挂载（可选）
+      - ./conf.d:/etc/mysql/conf.d
+      
+      # 初始化SQL脚本（可选）
+      - ./init:/docker-entrypoint-initdb.d
+      
+    # 命令参数
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --max_connections=1000
+      - --max_allowed_packet=256M
+      - --innodb_buffer_pool_size=512M
+      - --innodb_log_file_size=128M
+      - --slow_query_log=1
+      - --slow_query_log_file=/var/log/mysql/slow.log
+      - --long_query_time=2
+    
+    # 网络配置
+    networks:
+      - mysql_network
+    
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    
+    # 资源限制（可选）
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+# 数据卷定义（使用Docker命名卷，适合Portainer部署）
+volumes:
+  mysql_data:
+    driver: local
+  
+  mysql_logs:
+    driver: local
+
+# 网络定义
+networks:
+  mysql_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
